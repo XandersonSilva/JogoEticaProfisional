@@ -221,6 +221,226 @@
 
     const DECISIONS = [
         {
+            title: "Educação Ambiental e Clima",
+            desc: "Uma multinacional quer explorar minérios em área de preservação. O povo pede educação sobre sustentabilidade.",
+            options: [
+                { label: "Currículo de Ecologia Crítica", type: "pos", cost: { economia: 2 }, gain: { educacao: 2, bem_estar: 1 }, move: 2 },
+                { label: "Palestras sobre Reciclagem", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Adiar debate ambiental", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Vender licença de exploração", type: "neg", cost: { bem_estar: -2 }, gain: { capital: 40, economia: 2 }, move: 0 },
+                { label: "Reprimir protestos verdes", type: "neg", cost: { apoio: -2 }, gain: { militar: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Direitos da População LGBTQIA+",
+            desc: "Aumento de violência nas escolas contra alunos trans. Necessidade de política de respeito.",
+            options: [
+                { label: "Educação para Diversidade", type: "pos", cost: { apoio: 2 }, gain: { bem_estar: 3, educacao: 1 }, move: 2 },
+                { label: "Cartazes contra o bullying", type: "neu", cost: { economia: 1 }, gain: { bem_estar: 1 }, move: 1 },
+                { label: "Ignorar o tema", type: "neu", cost: {}, gain: { apoio: 1 }, move: 0 },
+                { label: "Propaganda de 'Cura'", type: "neg", cost: { educacao: -2 }, gain: { capital: 30, religiao: 2 }, move: 0 },
+                { label: "Banir discussões de gênero", type: "neg", cost: { bem_estar: -3 }, gain: { militar: 1, religiao: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Inclusão Digital e Ética",
+            desc: "Grandes empresas de tecnologia dominam o acesso à informação. O povo está vulnerável a algoritmos.",
+            options: [
+                { label: "Letramento Digital Público", type: "pos", cost: { economia: 3 }, gain: { educacao: 3, apoio: 1 }, move: 2 },
+                { label: "Distribuir tablets básicos", type: "neu", cost: { economia: 2 }, gain: { economia: -1 }, move: 1 },
+                { label: "Deixar o mercado agir", type: "neu", cost: {}, gain: { economia: 1 }, move: 0 },
+                { label: "Vender dados da população", type: "neg", cost: { educacao: -2 }, gain: { capital: 50 }, move: 0 },
+                { label: "Censurar redes sociais", type: "neg", cost: { apoio: -3 }, gain: { militar: 3 }, move: 0 }
+            ]
+        },
+        {
+            title: "Memória, Verdade e Justiça",
+            desc: "Grupos pedem a abertura de arquivos da ditadura e educação histórica sobre o período.",
+            options: [
+                { label: "Museu da Memória e EDH", type: "pos", cost: { militar: 2 }, gain: { educacao: 3, bem_estar: 1 }, move: 2 },
+                { label: "Menção breve nos livros", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Não remexer no passado", type: "neu", cost: {}, gain: { militar: 1 }, move: 0 },
+                { label: "Vender documentos sigilosos", type: "neg", cost: { educacao: -1 }, gain: { capital: 45 }, move: 0 },
+                { label: "Exaltar o regime autoritário", type: "neg", cost: { bem_estar: -3 }, gain: { militar: 3, apoio: -1 }, move: 0 }
+            ]
+        },
+        {
+            title: "Direito à Saúde Mental",
+            desc: "Epidemia de ansiedade atinge a juventude. O sistema de saúde está sobrecarregado.",
+            options: [
+                { label: "Rede de Apoio Psicossocial", type: "pos", cost: { economia: 3 }, gain: { bem_estar: 4 }, move: 2 },
+                { label: "Campanha de 'Setembro Amarelo'", type: "neu", cost: { economia: 1 }, gain: { bem_estar: 1 }, move: 1 },
+                { label: "Atendimento por agendamento", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Privatizar hospitais psiq.", type: "neg", cost: { bem_estar: -2 }, gain: { capital: 35 }, move: 0 },
+                { label: "Internação compulsória", type: "neg", cost: { apoio: -1 }, gain: { militar: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Combate ao Trabalho Escravo",
+            desc: "Empresas têxteis são flagradas com trabalho análogo à escravidão.",
+            options: [
+                { label: "Fiscalização e Educação", type: "pos", cost: { economia: 2 }, gain: { igualdade: 3, bem_estar: 2 }, move: 2 },
+                { label: "Multas simbólicas", type: "neu", cost: {}, gain: { economia: 1 }, move: 1 },
+                { label: "Aguardar denúncias", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Aceitar propina de usinas", type: "neg", cost: { bem_estar: -3 }, gain: { capital: 55 }, move: 0 },
+                { label: "Flexibilizar leis trabalhistas", type: "neg", cost: { apoio: -2 }, gain: { economia: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Segurança Pública Humana",
+            desc: "Altos índices de letalidade policial em periferias.",
+            options: [
+                { label: "Câmeras e Curso de DH", type: "pos", cost: { militar: 2 }, gain: { bem_estar: 3, apoio: 2 }, move: 2 },
+                { label: "Melhorar armamento", type: "neu", cost: { economia: 2 }, gain: { militar: 2 }, move: 1 },
+                { label: "Manter protocolos atuais", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Venda ilegal de munição", type: "neg", cost: { bem_estar: -3 }, gain: { capital: 60 }, move: 0 },
+                { label: "Doutrina de Abate", type: "neg", cost: { educacao: -2 }, gain: { militar: 4, apoio: -2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Povos Indígenas e Território",
+            desc: "Garimpeiros invadem terras protegidas. Conflito iminente.",
+            options: [
+                { label: "Demarcação e Proteção", type: "pos", cost: { economia: 3 }, gain: { bem_estar: 2, apoio: 2 }, move: 2 },
+                { label: "Enviar ajuda humanitária", type: "neu", cost: { economia: 1 }, gain: { fome: -1 }, move: 1 },
+                { label: "Criar comissão de estudos", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Vender madeira ilegal", type: "neg", cost: { bem_estar: -4 }, gain: { capital: 50 }, move: 0 },
+                { label: "Liberar o Marco Temporal", type: "neg", cost: { bem_estar: -3 }, gain: { economia: 3 }, move: 0 }
+            ]
+        },
+        {
+            title: "Religião e Estado Laico",
+            desc: "Pressão para ensino religioso obrigatório de uma única vertente.",
+            options: [
+                { label: "Ensino de História das Religiões", type: "pos", cost: { religiao: 1 }, gain: { educacao: 2, bem_estar: 1 }, move: 2 },
+                { label: "Aula de Ética Geral", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Livre escolha das escolas", type: "neu", cost: {}, gain: { apoio: 1 }, move: 0 },
+                { label: "Isenção fiscal para pastores", type: "neg", cost: { economia: -2 }, gain: { capital: 40, religiao: 3 }, move: 0 },
+                { label: "Perseguição a crenças matriz afro", type: "neg", cost: { bem_estar: -3 }, gain: { religiao: 2, militar: 1 }, move: 0 }
+            ]
+        },
+        {
+            title: "Violência Contra a Mulher",
+            desc: "Índices de feminicídio batem recorde nacional.",
+            options: [
+                { label: "Centros 24h e Educação de Gênero", type: "pos", cost: { economia: 2 }, gain: { bem_estar: 3, apoio: 2 }, move: 2 },
+                { label: "Aumentar penas criminais", type: "neu", cost: {}, gain: { militar: 1 }, move: 1 },
+                { label: "Distribuição de folhetos", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Desviar fundo de proteção", type: "neg", cost: { bem_estar: -2 }, gain: { capital: 40 }, move: 0 },
+                { label: "Culpar o comportamento feminino", type: "neg", cost: { educacao: -3 }, gain: { apoio: -1, religiao: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Segurança Alimentar Crítica",
+            desc: "O preço do arroz e feijão disparou devido à exportação.",
+            options: [
+                { label: "Estoques Públicos e Subsídios", type: "pos", cost: { economia: 4 }, gain: { fome: -4, bem_estar: 2 }, move: 2 },
+                { label: "Cartão alimentação básico", type: "neu", cost: { economia: 2 }, gain: { fome: -1 }, move: 1 },
+                { label: "Aguardar o mercado baixar", type: "neu", cost: {}, gain: { economia: 1 }, move: 0 },
+                { label: "Exportar tudo para lucrar", type: "neg", cost: { fome: 3 }, gain: { capital: 50, economia: 2 }, move: 0 },
+                { label: "Confiscar produção à força", type: "neg", cost: { apoio: -3 }, gain: { fome: -2, militar: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Sistema Carcerário",
+            desc: "Superlotação e domínio de facções nas prisões.",
+            options: [
+                { label: "Educação e Remição de Pena", type: "pos", cost: { economia: 2 }, gain: { educacao: 2, bem_estar: 2 }, move: 2 },
+                { label: "Construir mais presídios", type: "neu", cost: { economia: 4 }, gain: { militar: 2 }, move: 1 },
+                { label: "Mutirão judiciário", type: "neu", cost: { economia: 1 }, gain: { apoio: 1 }, move: 1 },
+                { label: "Venda de armas para facções", type: "neg", cost: { bem_estar: -5 }, gain: { capital: 70 }, move: 0 },
+                { label: "Pena de morte extraoficial", type: "neg", cost: { educacao: -3 }, gain: { militar: 3, apoio: -2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Cultura e Identidade",
+            desc: "Artistas de rua e periferia são perseguidos pela guarda.",
+            options: [
+                { label: "Editais de Cultura Popular", type: "pos", cost: { economia: 1 }, gain: { apoio: 3, educacao: 1 }, move: 2 },
+                { label: "Cursos de capacitação", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Exigir alvarás complexos", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Cobrar 'taxa de proteção'", type: "neg", cost: { apoio: -2 }, gain: { capital: 30 }, move: 0 },
+                { label: "Criminalizar o Funk e Graffiti", type: "neg", cost: { bem_estar: -2 }, gain: { militar: 2, religiao: 1 }, move: 0 }
+            ]
+        },
+        {
+            title: "Saneamento Básico",
+            desc: "Metade da população não tem esgoto tratado.",
+            options: [
+                { label: "Obras Públicas e Saúde Direta", type: "pos", cost: { economia: 5 }, gain: { bem_estar: 5, fome: -1 }, move: 2 },
+                { label: "Parceria Público-Privada", type: "neu", cost: { economia: 2 }, gain: { bem_estar: 2 }, move: 1 },
+                { label: "Limpeza de valas abertas", type: "neu", cost: { economia: 1 }, gain: { bem_estar: 1 }, move: 0 },
+                { label: "Propina em grandes obras", type: "neg", cost: { economia: -3 }, gain: { capital: 80 }, move: 0 },
+                { label: "Ignorar favelas", type: "neg", cost: { bem_estar: -3 }, gain: { economia: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Educação Infantil",
+            desc: "Fila de espera por creches impede mulheres de trabalhar.",
+            options: [
+                { label: "Creches em Tempo Integral", type: "pos", cost: { economia: 3 }, gain: { educacao: 2, bem_estar: 2, apoio: 2 }, move: 2 },
+                { label: "Auxílio-creche pequeno", type: "neu", cost: { economia: 2 }, gain: { apoio: 1 }, move: 1 },
+                { label: "Estimular creches caseiras", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Vender vagas preferenciais", type: "neg", cost: { educacao: -1 }, gain: { capital: 30 }, move: 0 },
+                { label: "Priorizar apenas famílias militares", type: "neg", cost: { apoio: -2 }, gain: { militar: 2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Proteção a Defensores de DH",
+            desc: "Ativistas estão sendo ameaçados por milícias.",
+            options: [
+                { label: "Programa Federal de Proteção", type: "pos", cost: { economia: 2 }, gain: { bem_estar: 2, apoio: 2 }, move: 2 },
+                { label: "Nota de repúdio oficial", type: "neu", cost: {}, gain: { apoio: 1 }, move: 1 },
+                { label: "Sugerir que saiam do país", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Entregar localização às milícias", type: "neg", cost: { bem_estar: -4 }, gain: { capital: 50 }, move: 0 },
+                { label: "Intervenção Militar sem DH", type: "neg", cost: { apoio: -2 }, gain: { militar: 3 }, move: 0 }
+            ]
+        },
+        {
+            title: "Crise de Refugiados",
+            desc: "Grande fluxo migratório na fronteira norte.",
+            options: [
+                { label: "Acolhimento e Interiorização", type: "pos", cost: { economia: 3 }, gain: { bem_estar: 2, apoio: 1 }, move: 2 },
+                { label: "Campos de triagem básicos", type: "neu", cost: { economia: 2 }, gain: { fome: -1 }, move: 1 },
+                { label: "Fechar parcialmente a fronteira", type: "neu", cost: { economia: 1 }, gain: { militar: 1 }, move: 0 },
+                { label: "Tráfico de influência/vistos", type: "neg", cost: { apoio: -2 }, gain: { capital: 45 }, move: 0 },
+                { label: "Expulsão em massa", type: "neg", cost: { bem_estar: -3 }, gain: { militar: 3, apoio: -2 }, move: 0 }
+            ]
+        },
+        {
+            title: "Transparência de Dados",
+            desc: "Governo quer impor sigilo de 100 anos em gastos públicos.",
+            options: [
+                { label: "Portal da Transparência Total", type: "pos", cost: { apoio: -1 }, gain: { educacao: 2, economia: 2 }, move: 2 },
+                { label: "Relatórios mensais resumidos", type: "neu", cost: { economia: 1 }, gain: { apoio: 1 }, move: 1 },
+                { label: "Manter sistema atual", type: "neu", cost: {}, gain: {}, move: 0 },
+                { label: "Apagar registros de gastos", type: "neg", cost: { economia: -2 }, gain: { capital: 60 }, move: 0 },
+                { label: "Sigilo total por segurança", type: "neg", cost: { educacao: -2 }, gain: { militar: 2, capital: 20 }, move: 0 }
+            ]
+        },
+        {
+            title: "Direito ao Transporte",
+            desc: "Greve geral por aumento da tarifa de ônibus.",
+            options: [
+                { label: "Passe Livre Estudantil/Social", type: "pos", cost: { economia: 3 }, gain: { bem_estar: 3, apoio: 3 }, move: 2 },
+                { label: "Congelar a tarifa temporariamente", type: "neu", cost: { economia: 1 }, gain: { apoio: 1 }, move: 1 },
+                { label: "Subsídio às empresas", type: "neu", cost: { economia: 2 }, gain: { economia: -1 }, move: 0 },
+                { label: "Cartel com donos de frotas", type: "neg", cost: { economia: -2 }, gain: { capital: 55 }, move: 0 },
+                { label: "Repressão policial à greve", type: "neg", cost: { apoio: -4 }, gain: { militar: 3 }, move: 0 }
+            ]
+        },
+        {
+            title: "Esporte e Inclusão",
+            desc: "Grandes estáudios estão vazios enquanto a base não tem apoio.",
+            options: [
+                { label: "Vilas Olímpicas na Periferia", type: "pos", cost: { economia: 2 }, gain: { bem_estar: 3, apoio: 2 }, move: 2 },
+                { label: "Bolsa Atleta básico", type: "neu", cost: { economia: 1 }, gain: { apoio: 1 }, move: 1 },
+                { label: "Reformar grandes estádios", type: "neu", cost: { economia: 3 }, gain: { economia: 1 }, move: 0 },
+                { label: "Esquema de apostas ilegais", type: "neg", cost: { educacao: -2 }, gain: { capital: 40 }, move: 0 },
+                { label: "Militarizar clubes esportivos", type: "neg", cost: { apoio: -1 }, gain: { militar: 2 }, move: 0 }
+            ]
+        },
+        {
             title: "Cotas na Universidade",
             desc: "Expandir o acesso para minorias étnicas e sociais.",
             options: [
@@ -241,7 +461,7 @@
                 { label: "Apenas Alfabetização", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
                 { label: "Grilagem Facilitada", type: "neg", cost: { bem_estar: -3 }, gain: { capital: 60 }, move: 0 }
             ]
-        }
+        },        
     ];
 
     // --- 2. ESTADO DO JOGO ---
