@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brasil em Pauta: Especificação Técnica 1.0</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --panel: #16213e;
+            --accent: #4834d4;
+            --success: #2ecc71;
+            --danger: #eb4d4b;
+            --warning: #f9ca24;
+            --text: #ecf0f1;
+            --gold: #ffd700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- DASHBOARD DE INDICADORES --- */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: var(--panel);
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .stat-name { font-size: 0.7em; text-transform: uppercase; color: #aaa; }
+
+        /* --- TABULEIRO (SPIRAL TRACK) --- */
+        .game-world {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            flex-grow: 1;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .board-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-content: flex-start;
+        }
+
+        .tile {
+            width: 80px;
+            height: 80px;
+            background: #2c3e50;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .tile-boss { border-color: var(--danger); background: #441a1a; }
+        .tile-active { border-color: var(--success); box-shadow: 0 0 15px var(--success); }
+        .tile-current { border: 3px solid var(--warning); }
+
+        .pawn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid white;
+            margin: 2px;
+        }
+
+        /* --- PAINEL LATERAL E CARTAS --- */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            background: var(--panel);
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid var(--accent);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .btn-pos { background: var(--success); }
+        .btn-neg { background: var(--danger); }
+        .btn-neu { background: #555; }
+        .btn-gold { background: var(--gold); color: black; }
+
+        #game-log {
+            flex-grow: 1;
+            background: #000;
+            font-family: monospace;
+            padding: 10px;
+            font-size: 0.85em;
+            color: #0f0;
+            overflow-y: auto;
+            border-radius: 5px;
+        }
+
+        /* --- MODAIS --- */
+        .modal {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.9); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+
+        .revealed-goal { filter: blur(0px) !important; }
+        .hidden-goal { filter: blur(4px); cursor: pointer; }
+
+    </style>
+</head>
+<body>
+
+    <div class="dashboard" id="stat-board">
+        <!-- Status dinâmicos -->
+    </div>
+
+    <div class="game-world">
+        <div class="board-container" id="main-board">
+            <!-- Tiles dinâmicos -->
+        </div>
+
+        <div class="side-panel">
+            <div class="card" id="player-card">
+                <h2 id="p-name" style="margin:0">Carregando...</h2>
+                <small id="p-role" style="color: var(--warning)"></small>
+                <div id="p-goal" class="hidden-goal" style="font-size: 0.8em; margin-top:10px; border: 1px dashed #666; padding: 5px;">
+                    Objetivo: ??? (Clique para revelar)
+                </div>
+                <p>Capital Privado: <span id="p-capital" style="color:var(--gold)">0</span></p>
+            </div>
+
+            <div class="card">
+                <h4 id="scenario-title" style="margin:0">Cenário</h4>
+                <p id="scenario-desc" style="font-size: 0.9em; height: 60px; overflow-y: auto;">...</p>
+                <div class="btn-group" id="actions">
+                    <!-- Botões dinâmicos -->
+                </div>
+            </div>
+
+            <div id="game-log"></div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="card" style="text-align: center; max-width: 400px;">
+            <h1 id="modal-title"></h1>
+            <p id="modal-body"></p>
+            <button onclick="location.reload()" class="btn-pos">Reiniciar Jogo</button>
+        </div>
+    </div>
+
+<script>
+    // --- 1. DADOS DE ESPECIFICAÇÃO ---
+
+    const ROLES = [
+        { id: 'edu', name: 'Ministro da Educação', focus: 'educacao', power: 'Dobra bônus de EDH' },
+        { id: 'eco', name: 'Gestor da Economia', focus: 'economia', power: 'Manipula Verba/Capital' },
+        { id: 'agr', name: 'Min. da Agricultura', focus: 'fome', power: 'Combate à desnutrição barato' },
+        { id: 'rel', name: 'Líder Religioso', focus: 'religiao', power: 'Rede de apoio social' },
+        { id: 'pop', name: 'A Famosa (Influencer)', focus: 'apoio', power: 'Viraliza pautas' },
+        { id: 'mil', name: 'Comandante Militar', focus: 'militar', power: 'Estabiliza crises' }
+    ];
+
+    const BOSSES = [
+        { id: 0, name: "Negacionismo", pos: 4, req: { educacao: 5 }, desc: "Exige Educação nível 5" },
+        { id: 1, name: "Desinformação", pos: 8, req: { educacao: 6, bem_estar: 5 }, desc: "Exige ED:6 e BEG:5" },
+        { id: 2, name: "Fome Estrutural", pos: 12, req: { fome: 2, economia: 6 }, desc: "Fome deve estar abaixo de 2" },
+        { id: 3, name: "Desigualdade", pos: 19, req: { educacao: 8, bem_estar: 8, economia: 8 }, desc: "O Grande Desafio Final" }
+    ];
+
+    const DECISIONS = [
+        {
+            title: "Cotas na Universidade",
+            desc: "Expandir o acesso para minorias étnicas e sociais.",
+            options: [
+                { label: "Implementação Ampla", type: "pos", cost: { economia: 3 }, gain: { educacao: 3, bem_estar: 2, fome: -1 }, move: 2 },
+                { label: "Cotas Limitadas", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Venda de Vagas (Privatização)", type: "neg", cost: { educacao: -2 }, gain: { capital: 30, apoio: -1 }, move: 0 },
+                { label: "Educação de 'Base' apenas", type: "neu", cost: {}, gain: { militar: 1 }, move: 1 },
+                { label: "Desviar Verba do ProUni", type: "neg", cost: { bem_estar: -2 }, gain: { capital: 50 }, move: 0 }
+            ]
+        },
+        {
+            title: "Reforma Agrária e EDH",
+            desc: "Educar trabalhadores rurais sobre direitos e produtividade.",
+            options: [
+                { label: "Assentar e Educar", type: "pos", cost: { economia: 4 }, gain: { fome: -3, consciencia: 2, bem_estar: 2 }, move: 2 },
+                { label: "Subsídio ao Agronegócio", type: "neu", cost: { economia: 2 }, gain: { economia: 3 }, move: 1 },
+                { label: "Fake News contra MST", type: "neg", cost: { apoio: -2 }, gain: { capital: 25, militar: 1 }, move: 0 },
+                { label: "Apenas Alfabetização", type: "neu", cost: { economia: 1 }, gain: { educacao: 1 }, move: 1 },
+                { label: "Grilagem Facilitada", type: "neg", cost: { bem_estar: -3 }, gain: { capital: 60 }, move: 0 }
+            ]
+        }
+    ];
+
+    // --- 2. ESTADO DO JOGO ---
+
+    let state = {
+        stats: { economia: 4, apoio: 4, educacao: 4, fome: 6, militar: 4, religiao: 4, bem_estar: 4 },
+        players: [],
+        turn: 0,
+        currentPlayer: 0,
+        isGameOver: false
+    };
+
+    // --- 3. LÓGICA CORE ---
+
+    function initGame() {
+        // Criar 4 jogadores (exemplo)
+        let rolesShuffled = [...ROLES].sort(() => 0.5 - Math.random());
+        let hasOpportunist = false;
+
+        for(let i=0; i<4; i++) {
+            let isOpp = !hasOpportunist && Math.random() < 0.25;
+            if(isOpp) hasOpportunist = true;
+
+            state.players.push({
+                ...rolesShuffled[i],
+                capital: 0,
+                pos: 0,
+                isOpportunist: isOpp,
+                goal: isOpp ? "Acumular 100 Capital e Fugir (ED < 3)" : "Derrotar Bosses e Status > 7"
+            });
+        }
+
+        buildBoard();
+        updateUI();
+        log("Jogo Iniciado. Objetivo: Sociedade Justa.");
+        startTurn();
+    }
+
+    function buildBoard() {
+        const board = document.getElementById('main-board');
+        board.innerHTML = '';
+        for(let i=0; i<=20; i++) {
+            let boss = BOSSES.find(b => b.pos === i);
+            let tile = document.createElement('div');
+            tile.className = `tile ${boss ? 'tile-boss' : ''}`;
+            tile.id = `tile-${i}`;
+            tile.innerHTML = `<span>${i}</span><small>${boss ? boss.name : ''}</small><div class="pawn-zone"></div>`;
+            board.appendChild(tile);
+        }
+    }
+
+    function startTurn() {
+        if(state.isGameOver) return;
+        const p = state.players[state.currentPlayer];
+        
+        // Selecionar cenário aleatório
+        const scenario = DECISIONS[Math.floor(Math.random() * DECISIONS.length)];
+        
+        document.getElementById('p-name').innerText = p.name;
+        document.getElementById('p-role').innerText = `Habilidade: ${p.power}`;
+        document.getElementById('p-capital').innerText = p.capital;
+        document.getElementById('p-goal').innerText = `Objetivo Oculto: ${p.goal}`;
+        document.getElementById('p-goal').className = "hidden-goal";
+        document.getElementById('p-goal').onclick = function() { this.className = "revealed-goal"; };
+
+        document.getElementById('scenario-title').innerText = scenario.title;
+        document.getElementById('scenario-desc').innerText = scenario.desc;
+
+        const actionArea = document.getElementById('actions');
+        actionArea.innerHTML = '';
+
+        scenario.options.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.className = `btn-${opt.type}`;
+            if(opt.label.includes("Capital")) btn.className = 'btn-gold';
+            
+            btn.innerHTML = `${opt.label}<br><small>${formatEffect(opt)}</small>`;
+            btn.onclick = () => resolveAction(opt, p);
+            actionArea.appendChild(btn);
+        });
+
+        updatePawns();
+    }
+
+    function resolveAction(opt, player) {
+        // Aplicar Custos e Ganhos
+        if(opt.gain.capital) player.capital += opt.gain.capital;
+
+        for(let s in opt.cost) state.stats[s] += opt.cost[s];
+        for(let s in opt.gain) {
+            if(s !== 'capital') {
+                let val = opt.gain[s];
+                // Habilidade Especial do Ministro da Educação
+                if(player.id === 'edu' && s === 'educacao' && val > 0) val *= 2;
+                state.stats[s] += val;
+            }
+        }
+
+        // Clamp 0-10
+        for(let s in state.stats) {
+            state.stats[s] = Math.max(0, Math.min(10, state.stats[s]));
+        }
+
+        // Movimentação e Checagem de Boss
+        let nextPos = player.pos + opt.move;
+        let boss = BOSSES.find(b => b.pos > player.pos && b.pos <= nextPos);
+
+        if(boss) {
+            if(checkBossKill(boss)) {
+                log(`VITÓRIA: ${player.name} liderou o povo contra ${boss.name}!`);
+                player.pos = nextPos;
+            } else {
+                log(`BLOQUEIO: ${boss.name} impediu o progresso. ${boss.desc}`);
+                player.pos = boss.pos - 1;
+            }
+        } else {
+            player.pos = nextPos;
+        }
+
+        checkGameEnd(player);
+        
+        if(!state.isGameOver) {
+            state.currentPlayer = (state.currentPlayer + 1) % state.players.length;
+            updateUI();
+            startTurn();
+        }
+    }
+
+    function checkBossKill(boss) {
+        for(let r in boss.req) {
+            if(r === 'fome') {
+                if(state.stats[r] > boss.req[r]) return false;
+            } else {
+                if(state.stats[r] < boss.req[r]) return false;
+            }
+        }
+        return true;
+    }
+
+    function checkGameEnd(currentPlayer) {
+        // Derrota por Colapso
+        for(let s in state.stats) {
+            if((s !== 'fome' && state.stats[s] <= 0) || (s === 'fome' && state.stats[s] >= 10)) {
+                showEnd("COLAPSO NACIONAL", `O país ruiu devido ao nível crítico de ${s.toUpperCase()}.`);
+                return;
+            }
+        }
+
+        // Vitória Oportunista
+        if(currentPlayer.isOpportunist && currentPlayer.capital >= 100 && state.stats.educacao < 3) {
+            showEnd("VITÓRIA OPORTUNISTA", `${currentPlayer.name} fugiu para as Ilhas Cayman com 100M enquanto o povo alienado não percebeu.`);
+            return;
+        }
+
+        // Vitória Coletiva (Chegar ao fim com indicadores altos)
+        if(currentPlayer.pos >= 20) {
+            let allHigh = true;
+            for(let s in state.stats) if(s !== 'fome' && state.stats[s] < 7) allHigh = false;
+            
+            if(allHigh) showEnd("SOCIEDADE JUSTA", "O Brasil superou a desigualdade estrutural através dos Direitos Humanos!");
+            else log("Você chegou ao fim, mas os indicadores ainda não garantem uma Sociedade Justa (Mínimo 7).");
+        }
+    }
+
+    // --- 4. AUXILIARES ---
+
+    function updateUI() {
+        const board = document.getElementById('stat-board');
+        board.innerHTML = '';
+        for(let s in state.stats) {
+            board.innerHTML += `
+                <div class="stat-card">
+                    <span class="stat-name">${s}</span>
+                    <span class="stat-value" style="color:${getStatColor(s, state.stats[s])}">${state.stats[s]}</span>
+                </div>
+            `;
+        }
+    }
+
+    function updatePawns() {
+        document.querySelectorAll('.pawn-zone').forEach(z => z.innerHTML = '');
+        state.players.forEach((p, i) => {
+            const zone = document.querySelector(`#tile-${Math.min(p.pos, 20)} .pawn-zone`);
+            let dot = document.createElement('div');
+            dot.className = 'pawn';
+            dot.style.background = `hsl(${i * 90}, 70%, 50%)`;
+            if(i === state.currentPlayer) dot.style.boxShadow = "0 0 10px white";
+            zone.appendChild(dot);
+        });
+    }
+
+    function getStatColor(s, val) {
+        if(s === 'fome') return val > 7 ? 'var(--danger)' : 'var(--success)';
+        return val < 3 ? 'var(--danger)' : (val > 7 ? 'var(--success)' : 'white');
+    }
+
+    function formatEffect(opt) {
+        let e = [];
+        for(let s in opt.gain) e.push(`${s}+${opt.gain[s]}`);
+        for(let s in opt.cost) e.push(`${s}${opt.cost[s]}`);
+        return e.join(', ');
+    }
+
+    function log(m) {
+        const l = document.getElementById('game-log');
+        l.innerHTML = `> ${m}<br>` + l.innerHTML;
+    }
+
+    function showEnd(title, msg) {
+        state.isGameOver = true;
+        document.getElementById('modal').style.display = 'flex';
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-body').innerText = msg;
+    }
+
+    initGame();
+
+</script>
+</body>
+</html>
